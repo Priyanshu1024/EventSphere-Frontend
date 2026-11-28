@@ -22,15 +22,14 @@ export function useEventFilters() {
         setSearchParams(params);
     }
 
-    function apiQueryString({ page = 1, limit = 12 } = {}) {
+    function apiQueryString() {
     const params = new URLSearchParams();
-    params.set("page", String(page));
-    params.set("limit", String(limit));   // ← add this line
+    // removed page and limit — fetchEvents controls those
     if (filters.format) params.set("format", filters.format);
     if (filters.isPaid !== "") params.set("isPaid", String(filters.isPaid));
-    if(filters.category) params.set("category" , String(filters.category));
-    if(filters.search) params.set("search" ,String(filters.search) )
-    if(filters.city) params.set("city" ,String(filters.city) )
+    if (filters.category) params.set("category", String(filters.category));
+    if (filters.search) params.set("search", String(filters.search));
+    if (filters.city) params.set("city", String(filters.city));
     return params.toString();
 }
 

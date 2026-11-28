@@ -22,9 +22,10 @@ export default function ExplorePage() {
   const {filters , apiQueryString} = useEventFilters();
   async function fetchEvents(page = 1, append = false) {
     const thisRequestId = ++activeRequestId.current;
-    let str = [`${apiQueryString()}`, `page=${page}`].filter(Boolean).join("&")
+    let str = [`${apiQueryString()}`, `page=${page}`, `limit=12`].filter(Boolean).join("&")
     try {
       if (!append) setIsLoading(true);
+      else setIsMoreLoading(true);
       
 
 
@@ -56,10 +57,10 @@ export default function ExplorePage() {
   })
 
   useEffect(() => {
-    if (inView && pagination.hasMore && !isLoading && !isMoreLoading) {
-      fetchEvents(pagination.page + 1, true);
-    }
-  }, [inView, pagination.hasMore, pagination.page]);
+  if (inView && pagination.hasMore && !isLoading && !isMoreLoading) {
+    fetchEvents(pagination.page + 1, true);
+  }
+}, [inView, pagination.hasMore, pagination.page]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-20">
