@@ -24,7 +24,7 @@ const CITIES = [
 
 export default function EventFilterBar() {
   const dispatch = useDispatch()
-  const { updateParams, searchParams, filters } = useEventFilters();
+  const { updateParams, searchParams, filters  , hasActiveFilters , resetFilters} = useEventFilters();
   const [categories, setCategories] = useState([]);
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
   const [searchVal , setSearchVal] = useState(filters.search)
@@ -57,7 +57,8 @@ export default function EventFilterBar() {
   };
 
   function handleSorting(e){
-    
+    const [sort , order] = e.target.value.split("_")
+    updateParams({sort , order})
   }
 
   function handleSearch(e){
@@ -87,6 +88,10 @@ export default function EventFilterBar() {
     fetchCategories();
 
   }, [])
+
+  useEffect(() => {
+  setSearchVal(filters.search);
+}, [filters.search]);
 
   useEffect(() => {
      const trimmedValue = debouncedValue.trim();
@@ -192,13 +197,17 @@ export default function EventFilterBar() {
         </div>
 
         {/* Reset Filters CTA */}
-        <button
+        {
+          hasActiveFilters && <button
           type="button"
+          onClick={resetFilters}
+
           className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset</span>
         </button>
+        }
       </div>
 
       {/* Category Suggestions Banner */}

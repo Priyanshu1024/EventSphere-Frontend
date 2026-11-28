@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 
 export function useEventFilters() {
@@ -9,6 +10,8 @@ export function useEventFilters() {
         category : searchParams.get("category") || "",
         search : searchParams.get("search") || "",
         city : searchParams.get("city") || "",
+        sort : searchParams.get("sort") || "startDate" , 
+        order : searchParams.get("order") || "asc"
     }
     function updateParams(updates) {
         const params = new URLSearchParams(searchParams);
@@ -30,14 +33,35 @@ export function useEventFilters() {
     if (filters.category) params.set("category", String(filters.category));
     if (filters.search) params.set("search", String(filters.search));
     if (filters.city) params.set("city", String(filters.city));
+    if (filters.sort) params.set("sort", String(filters.sort));
+    if (filters.order) params.set("order", String(filters.order));
     return params.toString();
 }
+
+    const hasActiveFilters = useMemo(() => {
+    return Boolean(
+      filters.search ||
+      filters.category ||
+      filters.city !== "" ||
+      filters.isPaid !== "" ||
+      filters.order !== "asc" ||
+      filters.sort !== "startDate" ||
+      filters.format,
+    );
+  }, [filters]);
+
+  function resetFilters(){
+    setSearchParams(new URLSearchParams())
+  }
+    
 
     return {
         updateParams,
         searchParams,
         filters,
-        apiQueryString
+        apiQueryString ,
+        hasActiveFilters , 
+        resetFilters
     }
 
 
