@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { setEntry, setFormat } from "@/store/slice/filterSlice";
-import { Search, MapPin, Calendar, RotateCcw, Tag, ChevronDown, ChevronRight, X } from "lucide-react";
+import { Search, MapPin, Calendar, RotateCcw, Tag, ChevronDown, ChevronRight, X, ChevronUp } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useEventFilters } from "@/hooks/useEventFIlters";
 import api from "@/lib/axios";
 import { useDebounce } from "@/hooks/useDebounce";
 import { DayPicker, formatWeekdayName } from "react-day-picker"
+import { startOfDay, format, parseISO } from "date-fns";
 
 const ALLOWED_FORMATS = ["", "in-person", "online", "hybrid"];
 const CITIES = [
@@ -31,7 +32,10 @@ export default function EventFilterBar() {
   const [searchVal, setSearchVal] = useState(filters.search)
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const [calenderTab, setCalenderTab] = useState("dates")
-  const [range , setRange] = useState({from : undefined , to : undefined})
+  const [range, setRange] = useState({
+    from: filters.startDate ? parseISO(filters.startDate) : undefined,
+    to: filters.endDate ? parseISO(filters.endDate) : undefined,
+  });
   const debouncedValue = useDebounce(searchVal, 350);
   const activeFormat = ALLOWED_FORMATS.includes(filters.format) ? filters.format : "";
   const activeCategory = filters.category;
@@ -79,8 +83,43 @@ export default function EventFilterBar() {
     updateParams({ city: city === "All" ? "" : city })
   }
 
-  function handleRangeSelect(range , triggerDate){
-    setRange(range)
+  function handleDone() {
+    setIsDatePickerOpen(false);
+  }
+  function clearDates() {
+    setRange({ from: undefined, to: undefined });
+    updateParams({ startDate: null, endDate: null });
+  }
+
+ function handleRangeSelect(_, triggerDate) {
+    if (!triggerDate) {
+      setRange({ from: undefined, to: undefined });
+      updateParams({ startDate: null, endDate: null });
+      return;
+    }
+
+    let clickedTime = new Date(triggerDate).getTime(); // this is the new clicked date in numbers so that we can compare with fromTime and newTime  
+    let fromTime = range.from ? new Date(range.from).getTime() : undefined;
+    let toTime = range.to ? new Date(range.to).getTime() : undefined;
+    let hasRangeActive = Boolean(fromTime && toTime && fromTime !== toTime);
+
+    let nextRange;
+
+    // agar kabhi kisi project me iski need pari to dekho yha pe ho kya rha hai  clickedTime hai abhi jo click kiya date ok aur agar hamne use numbers me convert kar diya 
+    // aur sun agar jo new clicked date jo hai wo pahle wale fromDate se chhota hai to hum reset kar denege range thik hai na mujhe lagta hai future me can understand this easily
+    if( !hasRangeActive && clickedTime > fromTime) {
+      // clicked on future date -> select range
+      nextRange = { from: range.from, to: triggerDate }; 
+    } else {
+      //inital/ single click
+      nextRange = { from: triggerDate, to: triggerDate };
+    }
+
+    setRange(nextRange);
+    updateParams({
+      startDate: format(nextRange.from, "yyyy-MM-dd"),
+      endDate: format(nextRange.to, "yyyy-MM-dd"),
+    });
   }
 
   async function fetchCategories() {
@@ -160,6 +199,7 @@ export default function EventFilterBar() {
             name="city"
             value={filters.city !== "" ? filters.city : "All Locations"}
             onChange={(e) => handleChangeCity(e.target.value)}
+            onClick={() => setIsLocationPickerOpen(prev => !prev)}
             className="w-full pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
 
@@ -185,7 +225,7 @@ export default function EventFilterBar() {
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>Filter by Date</span>
-            <ChevronDown className="text-stone-400 w-3.5 h-3.5" />
+            {isDatePickerOpen ?  <ChevronUp className="text-stone-400 w-3.5 h-3.5"/> : <ChevronDown className="text-stone-400 w-3.5 h-3.5" /> }
           </button>
           {
             isDatePickerOpen && <div className="fixed inset-x-3 top-20 sm:top-auto sm:inset-x-auto sm:absolute sm:right-0 sm:mt-2 z-50 bg-white rounded-3xl shadow-2xl border border-[#EBE8DF] p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-150 max-h-[88vh] overflow-y-auto sm:max-h-none sm:overflow-visible w-auto sm:w-167.5 max-w-[calc(100vw-1.5rem)] sm:max-w-167.5">
@@ -225,7 +265,7 @@ export default function EventFilterBar() {
                       pagedNavigation
                       numberOfMonths={2}
                       navLayout="around"
-                      disabled={{ before: new Date() }}
+                      disabled={{ before: startOfDay(new Date()) }}
                       className="airbnb-day-picker"
                       onSelect={handleRangeSelect}
                       formatters={{
@@ -280,12 +320,14 @@ export default function EventFilterBar() {
 
                   <button
                     type="button"
+                    onClick={clearDates}
                     className="text-xs text-stone-600 hover:text-stone-900 font-semibold cursor-pointer underline underline-offset-4"
                   >
                     Clear dates
                   </button>
                   <button
                     type="button"
+                    onClick={handleDone}
                     className="px-6 py-2 bg-[#222222] hover:bg-black text-white text-xs font-semibold rounded-full cursor-pointer transition-all shadow-sm active:scale-95 ml-auto sm:ml-0"
                   >
                     Done

@@ -50,7 +50,7 @@ export default function ExplorePage() {
 
   useEffect(() => {
     fetchEvents(1, false);
-  }, [filters.format, filters.isPaid , filters.category, filters.search , filters.city , filters.sort , filters.order])
+  }, [filters.format, filters.isPaid , filters.category, filters.search , filters.city , filters.sort , filters.order , filters.startDate , filters.endDate])
 
   const { ref: observerRef, inView } = useInView({
     threshold: 0.5
