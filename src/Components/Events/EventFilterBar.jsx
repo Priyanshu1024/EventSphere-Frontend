@@ -6,7 +6,18 @@ import { useEventFilters } from "@/hooks/useEventFIlters";
 import api from "@/lib/axios";
 import { useDebounce } from "@/hooks/useDebounce";
 import { DayPicker, formatWeekdayName } from "react-day-picker"
-import { startOfDay, format, parseISO } from "date-fns";
+import {
+  addDays,
+  addMonths,
+  endOfMonth,
+  format,
+  isSaturday,
+  isSunday,
+  nextSaturday,
+  parseISO,
+  startOfMonth,
+  startOfDay
+} from "date-fns";
 
 const ALLOWED_FORMATS = ["", "in-person", "online", "hybrid"];
 const CITIES = [
@@ -90,14 +101,47 @@ export default function EventFilterBar() {
     setRange({ from: undefined, to: undefined });
     updateParams({ startDate: null, endDate: null });
   }
+  function applyPresets(id) {
+    const today = new Date();
+    const presets = {
+      today: () => ({ from: today, to: today }),
+      weekend: () => {
+        const sat = isSaturday(today) ? today : nextSaturday(today);
+        return {
+          from: sat,
+          to: addDays(sat, 1),
+        };
+      },
+      week: () => ({ from: today, to: addDays(today, 7) }),
+      month: () => ({ from: today, to: endOfMonth(today) }),
+      nextMonth: () => {
+        const next = addMonths(today, 1);
+        return {
+          from: startOfMonth(next),
+          to: endOfMonth(next),
+        };
+      },
+    };
 
- function handleRangeSelect(_, triggerDate) {
+    const rangeFun = presets[id];
+    if (!rangeFun) return;
+
+    const { from, to } = rangeFun();
+
+    setRange({ from, to });
+    updateParams({
+      startDate: format(from, "yyyy-MM-dd"),
+      endDate: format(to, "yyyy-MM-dd"),
+    });
+    setIsDatePickerOpen(false)
+  }
+
+  function handleRangeSelect(_, triggerDate) {
     if (!triggerDate) {
       setRange({ from: undefined, to: undefined });
       updateParams({ startDate: null, endDate: null });
       return;
     }
-
     let clickedTime = new Date(triggerDate).getTime(); // this is the new clicked date in numbers so that we can compare with fromTime and newTime  
     let fromTime = range.from ? new Date(range.from).getTime() : undefined;
     let toTime = range.to ? new Date(range.to).getTime() : undefined;
@@ -107,9 +151,9 @@ export default function EventFilterBar() {
 
     // agar kabhi kisi project me iski need pari to dekho yha pe ho kya rha hai  clickedTime hai abhi jo click kiya date ok aur agar hamne use numbers me convert kar diya 
     // aur sun agar jo new clicked date jo hai wo pahle wale fromDate se chhota hai to hum reset kar denege range thik hai na mujhe lagta hai future me can understand this easily
-    if( !hasRangeActive && clickedTime > fromTime) {
+    if (!hasRangeActive && clickedTime > fromTime) {
       // clicked on future date -> select range
-      nextRange = { from: range.from, to: triggerDate }; 
+      nextRange = { from: range.from, to: triggerDate };
     } else {
       //inital/ single click
       nextRange = { from: triggerDate, to: triggerDate };
@@ -225,7 +269,7 @@ export default function EventFilterBar() {
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>Filter by Date</span>
-            {isDatePickerOpen ?  <ChevronUp className="text-stone-400 w-3.5 h-3.5"/> : <ChevronDown className="text-stone-400 w-3.5 h-3.5" /> }
+            {isDatePickerOpen ? <ChevronUp className="text-stone-400 w-3.5 h-3.5" /> : <ChevronDown className="text-stone-400 w-3.5 h-3.5" />}
           </button>
           {
             isDatePickerOpen && <div className="fixed inset-x-3 top-20 sm:top-auto sm:inset-x-auto sm:absolute sm:right-0 sm:mt-2 z-50 bg-white rounded-3xl shadow-2xl border border-[#EBE8DF] p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-150 max-h-[88vh] overflow-y-auto sm:max-h-none sm:overflow-visible w-auto sm:w-167.5 max-w-[calc(100vw-1.5rem)] sm:max-w-167.5">
@@ -296,6 +340,9 @@ export default function EventFilterBar() {
                     ].map((p) => (
                       <button
                         key={p.id}
+                        onClick={() => {
+                          applyPresets(p.id)
+                        }}
                         type="button"
                         className="p-3.5 rounded-2xl border border-[#E0DCCF] hover:border-stone-900 bg-[#FAF9F5] hover:bg-white text-left transition-all cursor-pointer group shadow-2xs hover:shadow-xs"
                       >
