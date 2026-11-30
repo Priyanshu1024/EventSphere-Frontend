@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
-import { setEntry, setFormat } from "@/store/slice/filterSlice";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, MapPin, Calendar, RotateCcw, Tag, ChevronDown, ChevronRight, X, ChevronUp } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useEventFilters } from "@/hooks/useEventFIlters";
@@ -50,7 +49,7 @@ export default function EventFilterBar() {
   const debouncedValue = useDebounce(searchVal, 350);
   const activeFormat = ALLOWED_FORMATS.includes(filters.format) ? filters.format : "";
   const activeCategory = filters.category;
-
+  const datePickerRef = useRef(null);
 
   const totalCategories = useMemo(() => {
     return categories.reduce((acc, currentVal) => {
@@ -136,6 +135,18 @@ export default function EventFilterBar() {
     setIsDatePickerOpen(false)
   }
 
+  function dateLabel() {
+    const from = range?.from
+    const to = range?.to
+    if (!range.from) {
+      return "Filter by Date"
+    }
+    if (new Date(range.from).getTime() === new Date(range.to).getTime()) {
+      return format(range.from, "MMM dd, yyyy")
+    }
+    return `${format(from, "MMM dd")} - ${format(to, "MMM dd, yyyy")}`;
+  }
+
   function handleRangeSelect(_, triggerDate) {
     if (!triggerDate) {
       setRange({ from: undefined, to: undefined });
@@ -190,6 +201,17 @@ export default function EventFilterBar() {
       updateParams({ search: trimmedValue });
     }
   }, [debouncedValue])
+
+  useEffect(() => {
+    if(!isDatePickerOpen) return; 
+    function closeDatePicker(e) {
+      if (datePickerRef.current && !datePickerRef.current.contains(e.target)) {
+        setIsDatePickerOpen(false);
+      }
+    }
+    document.addEventListener("mousedown" , closeDatePicker);
+    return () => document.removeEventListener("mousedown", closeDatePicker);
+  } , [isDatePickerOpen])
 
 
   const handleEntry = (entry) => {
@@ -261,15 +283,38 @@ export default function EventFilterBar() {
         </div>
 
         {/* Date Filter */}
-        <div className="relative">
+        <div className="relative" ref={datePickerRef}>
           <button
             type="button"
             onClick={() => setIsDatePickerOpen(prev => !prev)}
-            className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+            className={`w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none ${range?.from
+                ? "bg-orange-50 border-orange-200 text-[#C2410C]"
+                : "bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+              }`}
           >
             <Calendar className="w-3.5 h-3.5" />
-            <span>Filter by Date</span>
-            {isDatePickerOpen ? <ChevronUp className="text-stone-400 w-3.5 h-3.5" /> : <ChevronDown className="text-stone-400 w-3.5 h-3.5" />}
+            <span className={`pl-8 pr-7 ${range.from || range.to ? "text-[#C86D51]" : ""}`}>{dateLabel()}</span>
+            <span className="ml-1 flex items-center gap-1">
+              {(range.from || range.to) && (
+                <button
+                  type="button"
+                  aria-label="Clear dates"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    clearDates(e);
+                  }}
+                  className="grid place-items-center w-6 h-6 rounded-full bg-stone-200/70 text-stone-600 border border-stone-300 transition-all duration-150 hover:bg-rose-100 hover:text-rose-600 hover:border-rose-300 active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" strokeWidth={2.5} />
+                </button>
+              )}
+              {isDatePickerOpen ? (
+                <ChevronUp className="w-4 h-4 shrink-0 text-[#C86D51] transition-colors duration-200" />
+              ) : (
+                <ChevronDown className="w-4 h-4 shrink-0 text-stone-500 transition-colors duration-200" />
+              )}
+            </span>
+
           </button>
           {
             isDatePickerOpen && <div className="fixed inset-x-3 top-20 sm:top-auto sm:inset-x-auto sm:absolute sm:right-0 sm:mt-2 z-50 bg-white rounded-3xl shadow-2xl border border-[#EBE8DF] p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-150 max-h-[88vh] overflow-y-auto sm:max-h-none sm:overflow-visible w-auto sm:w-167.5 max-w-[calc(100vw-1.5rem)] sm:max-w-167.5">
@@ -361,7 +406,13 @@ export default function EventFilterBar() {
               {/* Popover Footer */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 sm:pt-4 mt-3 border-t border-[#F2EFE8]">
                 <div className="text-xs text-stone-600 font-medium">
-                  1. Click on a start date
+                  
+                  {!range.from
+                    ? "1. Click on a start date"
+                    : new Date(range?.from).getTime() ===
+                        new Date(range?.to).getTime()
+                      ? `Selected: ${format(range.from, "MMM dd, yyyy")}`
+                      : `${format(range.from, "MMM dd")} - ${format(range.to, "MMM dd, yyyy")}`}
                 </div>
                 <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
 
@@ -405,7 +456,11 @@ export default function EventFilterBar() {
         {
           hasActiveFilters && <button
             type="button"
-            onClick={resetFilters}
+            onClick={() => {
+              resetFilters();
+              clearDates();
+              setIsDatePickerOpen(false)
+            }}
 
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
           >
