@@ -200,7 +200,7 @@ export default function EventFilterBar() {
     if (trimmedValue !== filters.search) {
       updateParams({ search: trimmedValue });
     }
-  }, [debouncedValue])
+  }, [debouncedValue , filters.search, searchVal])
 
   useEffect(() => {
     if(!isDatePickerOpen) return; 
@@ -212,6 +212,11 @@ export default function EventFilterBar() {
     document.addEventListener("mousedown" , closeDatePicker);
     return () => document.removeEventListener("mousedown", closeDatePicker);
   } , [isDatePickerOpen])
+
+  useEffect(() => {
+    setRange({from: filters.startDate ? parseISO(filters.startDate) : undefined,
+    to: filters.endDate ? parseISO(filters.endDate) : undefined})
+  }, [filters.startDate , filters.endDate])
 
 
   const handleEntry = (entry) => {
