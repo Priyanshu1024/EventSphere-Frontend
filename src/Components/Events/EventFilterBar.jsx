@@ -195,28 +195,36 @@ export default function EventFilterBar() {
     setSearchVal(filters.search);
   }, [filters.search]);
 
+  const isFirstRender = useRef(true);
+
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     const trimmedValue = debouncedValue.trim();
     if (trimmedValue !== filters.search) {
       updateParams({ search: trimmedValue });
     }
-  }, [debouncedValue , filters.search, searchVal])
+  }, [debouncedValue]);
 
   useEffect(() => {
-    if(!isDatePickerOpen) return; 
+    if (!isDatePickerOpen) return;
     function closeDatePicker(e) {
       if (datePickerRef.current && !datePickerRef.current.contains(e.target)) {
         setIsDatePickerOpen(false);
       }
     }
-    document.addEventListener("mousedown" , closeDatePicker);
+    document.addEventListener("mousedown", closeDatePicker);
     return () => document.removeEventListener("mousedown", closeDatePicker);
-  } , [isDatePickerOpen])
+  }, [isDatePickerOpen])
 
   useEffect(() => {
-    setRange({from: filters.startDate ? parseISO(filters.startDate) : undefined,
-    to: filters.endDate ? parseISO(filters.endDate) : undefined})
-  }, [filters.startDate , filters.endDate])
+    setRange({
+      from: filters.startDate ? parseISO(filters.startDate) : undefined,
+      to: filters.endDate ? parseISO(filters.endDate) : undefined
+    })
+  }, [filters.startDate, filters.endDate])
 
 
   const handleEntry = (entry) => {
@@ -270,7 +278,6 @@ export default function EventFilterBar() {
             name="city"
             value={filters.city !== "" ? filters.city : "All Locations"}
             onChange={(e) => handleChangeCity(e.target.value)}
-            onClick={() => setIsLocationPickerOpen(prev => !prev)}
             className="w-full pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
 
@@ -293,8 +300,8 @@ export default function EventFilterBar() {
             type="button"
             onClick={() => setIsDatePickerOpen(prev => !prev)}
             className={`w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none ${range?.from
-                ? "bg-orange-50 border-orange-200 text-[#C2410C]"
-                : "bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+              ? "bg-orange-50 border-orange-200 text-[#C2410C]"
+              : "bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
               }`}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -411,11 +418,11 @@ export default function EventFilterBar() {
               {/* Popover Footer */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 sm:pt-4 mt-3 border-t border-[#F2EFE8]">
                 <div className="text-xs text-stone-600 font-medium">
-                  
+
                   {!range.from
                     ? "1. Click on a start date"
                     : new Date(range?.from).getTime() ===
-                        new Date(range?.to).getTime()
+                      new Date(range?.to).getTime()
                       ? `Selected: ${format(range.from, "MMM dd, yyyy")}`
                       : `${format(range.from, "MMM dd")} - ${format(range.to, "MMM dd, yyyy")}`}
                 </div>

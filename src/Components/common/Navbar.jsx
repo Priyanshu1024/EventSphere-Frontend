@@ -10,14 +10,21 @@ import {
   X,
 } from "lucide-react";
 import React, { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Button } from "../ui/button";
 import { useSelector } from "react-redux";
 
 
 function Navbar() {
-  const [isMobileMenuOpen , setisMobileMenuOpen] = useState(false)
+  const [isMobileMenuOpen, setisMobileMenuOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
   const favourites = useSelector((state) => state.favourites.items)
+  const navigate = useNavigate();
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    navigate(`/explore?search=${encodeURIComponent(searchQuery)}`)
+    setSearchQuery("")
+  }
   return (
     <div className='sticky top-0 z-100  w-full bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#EBE8DF]'>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-18">
@@ -60,8 +67,8 @@ function Navbar() {
             <Bookmark className="w-4 h-4" />
             <span>Saved</span>
             {favourites.length > 0 && <span className="w-5 h-5 rounded-full bg-orange-100 text-[#E65100] text-[11px] font-bold flex items-center justify-center">
-                  {favourites.length}
-                </span> }
+              {favourites.length}
+            </span>}
           </Link>
 
           <Link
@@ -74,16 +81,32 @@ function Navbar() {
         </div>
 
         <div className="hidden lg:flex items-center gap-3 flex-1 max-w-sm mx-6 relative">
-          <form action="" className="w-full relative">
+          <form className="w-full relative" onSubmit={handleFormSubmit}>
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search categories, events, venues..."
               className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white border border-[#DDD9CE] focus:border-[#E65100] focus:ring-2 focus:ring-[#E65100]/20 text-[#222] placeholder-stone-400 outline-none transition-all shadow-xs"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault()
+                  setSearchQuery("")
+
+                }}
+                aria-label="Clear search"
+                className="text-stone-400 absolute right-1 top-1.5 hover:text-stone-700 transition-colors p-0.5 rounded cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </form>
         </div>
-         <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-3">
           <Button
             asChild
             variant="outline"
@@ -107,74 +130,77 @@ function Navbar() {
             <button className="p-2 rounded-xl text-stone-700 hover:bg-black/5">
               <Search className="w-5 h-5" />
             </button>
-            <button onClick={() => setisMobileMenuOpen((prev) => !prev)} className="p-2 rounded-xl text-stone-700 hover:bg-black/5">
-              
-              {isMobileMenuOpen && <X className="w-5 h-5"/>}
+            <button onClick={(e) => {
+              e.preventDefault()
+              setisMobileMenuOpen((prev) => !prev)
+            }} className="p-2 rounded-xl text-stone-700 hover:bg-black/5">
+
+              {isMobileMenuOpen && <X className="w-5 h-5" />}
               {!isMobileMenuOpen && <Menu className="w-5 h-5" />}
             </button>
           </Link>
         </div>
       </div>
-       {isMobileMenuOpen && <div className="md:hidden border-t  border-[#EBE8DF] bg-[#FAF9F5] px-4 pt-3 pb-6 space-y-4">
+      {isMobileMenuOpen && <div className="md:hidden border-t  border-[#EBE8DF] bg-[#FAF9F5] px-4 pt-3 pb-6 space-y-4">
         <form action="" onSubmit={(e) => e.preventDefault()} className="relative">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search events, cities..."
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-white border border-[#DDD9CE] outline-none"
-            />
-          </form>
-          <div>
+          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search events, cities..."
+            className="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-white border border-[#DDD9CE] outline-none"
+          />
+        </form>
+        <div>
           <Link
-              to="/explore"
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
-            >
-              <div className="flex items-center gap-3">
-                <Compass className="w-4 h-4 text-stone-500" /> Explore Events
-              </div>
-            </Link>
+            to="/explore"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
+          >
+            <div className="flex items-center gap-3">
+              <Compass className="w-4 h-4 text-stone-500" /> Explore Events
+            </div>
+          </Link>
 
-            <Link
-              to="/schedule"
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
-            >
-              <div className="flex items-center gap-3">
-                <Calendar className="w-4 h-4 text-stone-500" /> My Schedule
-              </div>
-            </Link>
+          <Link
+            to="/schedule"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
+          >
+            <div className="flex items-center gap-3">
+              <Calendar className="w-4 h-4 text-stone-500" /> My Schedule
+            </div>
+          </Link>
 
-            <Link
-              to="/favorites"
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
-            >
-              <div className="flex items-center gap-3">
-                <Bookmark className="w-4 h-4 text-stone-500" /> Saved Events
-              </div>
-            </Link>
+          <Link
+            to="/favorites"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
+          >
+            <div className="flex items-center gap-3">
+              <Bookmark className="w-4 h-4 text-stone-500" /> Saved Events
+            </div>
+          </Link>
 
-            <Link
-              to="/profile"
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
-            >
-              <div className="flex items-center gap-3">
-                <User className="w-4 h-4 text-stone-500" /> Member Profile
-              </div>
-            </Link>
+          <Link
+            to="/profile"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-800 hover:bg-black/5"
+          >
+            <div className="flex items-center gap-3">
+              <User className="w-4 h-4 text-stone-500" /> Member Profile
+            </div>
+          </Link>
 
-            <Link
-              to="/create-event"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#E65100] hover:bg-orange-50"
-            >
-              <PlusCircle className="w-4 h-4" /> Host an Event
-            </Link>
-            <div className="pt-2 flex flex-col gap-2">
+          <Link
+            to="/create-event"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#E65100] hover:bg-orange-50"
+          >
+            <PlusCircle className="w-4 h-4" /> Host an Event
+          </Link>
+          <div className="pt-2 flex flex-col gap-2">
             <div className="w-full py-2.5 px-4 text-xs font-semibold rounded-xl bg-stone-100 text-stone-600 border border-[#DDD9CE] text-center select-none shadow-xs">
               Sign In & Sign Up — Coming Soon
             </div>
           </div>
         </div>
-        </div>}
-        
+      </div>}
+
     </div>
   )
 }

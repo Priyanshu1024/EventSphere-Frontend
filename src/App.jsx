@@ -11,6 +11,7 @@ import { Toaster } from "sonner";
 import FavoritesPage from "./Pages/FavoritesPage"
 import ExplorePage from "./Pages/ExplorePage"
 import ProfilePage from "./Pages/ProfilePage"
+import DashboardPage from "./Pages/DashboardPage"
 
 function ScrollToTop(){
   const {pathname} = useLocation()
@@ -31,6 +32,7 @@ function App() {
           <Route path="/favorites" element={<FavoritesPage/>}/>
           <Route path="/explore" element={<ExplorePage/>}/>
           <Route path="/profile" element={<ProfilePage/>}/>
+          <Route path="/dashboard" element={<DashboardPage/>}/>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
