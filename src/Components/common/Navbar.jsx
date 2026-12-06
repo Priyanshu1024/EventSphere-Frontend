@@ -195,6 +195,7 @@ function Navbar() {
                       <Calendar className="w-4 h-4 text-stone-400" />
                       <span>My Itinerary</span>
                     </Link>
+                    
                   </div>
 
                   <div className="pt-1 border-t border-[#F2EFE8]">
