@@ -3,11 +3,13 @@ import {
   Bookmark,
   Building2,
   Calendar,
+  Compass,
   Mail,
   MapPin,
   Pencil,
   Phone,
   Plus,
+  PlusCircle,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -21,6 +23,10 @@ import { Badge } from "../Components/ui/badge"
 import { format } from "date-fns";
 import { useSelector } from "react-redux";
 import { Button } from "@/Components/ui/button";
+import QRCode from "react-qr-code";
+import EventCard from "@/Components/Events/EventCard";
+import TicketPassCard from "@/Components/Events/TicketPassCard";
+import EditProfileForm from "@/Components/profile/EditProfileForm";
 
 export default function ProfilePage() {
 
@@ -42,7 +48,7 @@ export default function ProfilePage() {
       setProfileData(data)
       setIsLoading(false)
     } catch (error) {
-      console.log(error);
+
     }
   }
 
@@ -107,7 +113,7 @@ export default function ProfilePage() {
       Icon: Calendar,
     },
     {
-      id: "bookMarks",
+      id: "bookmark",
       title: "Saved Collections",
       total: bookMarks.length,
       Icon: Bookmark,
@@ -308,174 +314,61 @@ export default function ProfilePage() {
         </div>
 
         {/* Tab Content: Hosted Gatherings */}
-        {tab === "hosted" && <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-bold text-stone-900">
-                Gatherings Curated by Rohit Verma
-              </h3>
-              <p className="text-xs text-stone-500">
-                Exclusive conclaves, conferences, and intimate showcases.
-              </p>
+           {tab === "hosted" && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-stone-900">
+                  Gatherings Curated by {name}
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Exclusive conclaves, conferences, and intimate showcases.
+                </p>
+              </div>
+
+              <Link to="/create-event">
+                <button
+                  type="button"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Host New Event</span>
+                </button>
+              </Link>
             </div>
 
-            <Link to="/create-event">
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Host New Event</span>
-              </button>
-            </Link>
+            {events.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {events.map((e) => (
+                  <EventCard key={e.id || e._id} event={e} />
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+                <div className="w-14 h-14 bg-stone-100 text-stone-500 rounded-2xl flex items-center justify-center mx-auto">
+                  <Calendar className="w-7 h-7" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-base text-stone-900">
+                    No hosted gatherings yet
+                  </h4>
+                  <p className="text-xs text-stone-500">
+                    {true
+                      ? "Publish your first curated retreat, summit, or cultural showcase to the EventSphere community."
+                      : "This organizer has not published active public gatherings at the moment."}
+                  </p>
+                </div>
+                {true && (
+                  <Link to="/create-event">
+                    <Button variant="primary" size="sm">
+                      Host an Event
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {/* Card 1 */}
-            <Link
-              to="/events/next-gen-react-summit"
-              className="group bg-white rounded-2xl border border-[#EAE7DC] overflow-hidden flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.08)] hover:border-[#D5D0C2] hover:-translate-y-0.5 transition-all duration-300"
-            >
-              <div>
-                <div className="relative aspect-16/10 overflow-hidden bg-stone-100">
-                  <img
-                    src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80"
-                    alt="Next-Gen React & Server Components Summit"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                  />
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/70 text-white backdrop-blur-md shadow-sm">
-                      Technology & AI
-                    </span>
-                    <button
-                      type="button"
-                      className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm border border-black/5 flex items-center justify-center text-stone-700"
-                    >
-                      <Bookmark className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#C2410C]">
-                    <Calendar className="w-3.5 h-3.5 shrink-0" />
-                    <span>Sat, Nov 15, 2026</span>
-                    <span className="text-stone-300 font-normal">•</span>
-                    <span className="text-stone-500 font-normal truncate">
-                      Bengaluru
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-base text-[#111] leading-snug line-clamp-2 group-hover:text-[#E65100] transition-colors">
-                    Next-Gen React & Server Components Summit
-                  </h3>
-                </div>
-              </div>
-
-              <div className="px-4 pb-4 pt-3 border-t border-[#F2EFE8] flex items-center justify-between text-xs mt-1">
-                <span className="capitalize text-stone-500 font-medium">
-                  In-Person
-                </span>
-                <span className="text-sm font-bold text-stone-900">₹1,499</span>
-              </div>
-            </Link>
-
-            {/* Card 2 */}
-            <Link
-              to="/events/acoustic-sunset-indie-showcase"
-              className="group bg-white rounded-2xl border border-[#EAE7DC] overflow-hidden flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.08)] hover:border-[#D5D0C2] hover:-translate-y-0.5 transition-all duration-300"
-            >
-              <div>
-                <div className="relative aspect-16/10 overflow-hidden bg-stone-100">
-                  <img
-                    src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80"
-                    alt="Acoustic Sunset Indie Showcase"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                  />
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/70 text-white backdrop-blur-md shadow-sm">
-                      Live Music
-                    </span>
-                    <button
-                      type="button"
-                      className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm border border-black/5 flex items-center justify-center text-stone-700"
-                    >
-                      <Bookmark className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#C2410C]">
-                    <Calendar className="w-3.5 h-3.5 shrink-0" />
-                    <span>Fri, Nov 22, 2026</span>
-                    <span className="text-stone-300 font-normal">•</span>
-                    <span className="text-stone-500 font-normal truncate">
-                      Mumbai
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-base text-[#111] leading-snug line-clamp-2 group-hover:text-[#E65100] transition-colors">
-                    Acoustic Sunset Indie Showcase
-                  </h3>
-                </div>
-              </div>
-
-              <div className="px-4 pb-4 pt-3 border-t border-[#F2EFE8] flex items-center justify-between text-xs mt-1">
-                <span className="capitalize text-stone-500 font-medium">
-                  In-Person
-                </span>
-                <span className="text-sm font-bold text-stone-900">₹799</span>
-              </div>
-            </Link>
-
-            {/* Card 3 */}
-            <Link
-              to="/events/founders-angel-pitch-conclave"
-              className="group bg-white rounded-2xl border border-[#EAE7DC] overflow-hidden flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.08)] hover:border-[#D5D0C2] hover:-translate-y-0.5 transition-all duration-300"
-            >
-              <div>
-                <div className="relative aspect-16/10 overflow-hidden bg-stone-100">
-                  <img
-                    src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=800&q=80"
-                    alt="Founders & Angel Pitch Conclave"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                  />
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/70 text-white backdrop-blur-md shadow-sm">
-                      Startups & VC
-                    </span>
-                    <button
-                      type="button"
-                      className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm border border-black/5 flex items-center justify-center text-stone-700"
-                    >
-                      <Bookmark className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#C2410C]">
-                    <Calendar className="w-3.5 h-3.5 shrink-0" />
-                    <span>Sat, Dec 05, 2026</span>
-                    <span className="text-stone-300 font-normal">•</span>
-                    <span className="text-stone-500 font-normal truncate">
-                      Delhi NCR
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-base text-[#111] leading-snug line-clamp-2 group-hover:text-[#E65100] transition-colors">
-                    Founders & Angel Pitch Conclave
-                  </h3>
-                </div>
-              </div>
-
-              <div className="px-4 pb-4 pt-3 border-t border-[#F2EFE8] flex items-center justify-between text-xs mt-1">
-                <span className="capitalize text-stone-500 font-medium">
-                  Hybrid
-                </span>
-                <span className="text-sm font-bold text-stone-900">Free</span>
-              </div>
-            </Link>
-          </div>
-        </div>}
+        )}
 
 
         {tab === "bookmark" && (
@@ -519,7 +412,52 @@ export default function ProfilePage() {
           </div>
         )}
 
+         {tab === "ticket" && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-stone-900">
+                  Active Passes & Reservations
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Verified digital check-in passes for upcoming gatherings.
+                </p>
+              </div>
+              <Link to="/explore">
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Compass className="w-4 h-4" />
+                  <span>Browse More Events</span>
+                </Button>
+              </Link>
+            </div>
 
+            {registrations.length > 0 ? (
+              registrations.map((ticket) => <TicketPassCard key={ticket._id || ticket.id} ticket={ticket}/>)
+            ) : (
+              <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+                <div className="w-14 h-14 bg-orange-50 text-[#E65100] rounded-2xl flex items-center justify-center mx-auto border border-orange-100">
+                  <Ticket className="w-7 h-7" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-base text-stone-900">
+                    No active event passes
+                  </h4>
+                  <p className="text-xs text-stone-500">
+                    You haven't registered for any upcoming conclaves yet.
+                    Explore our curated calendar!
+                  </p>
+                </div>
+                <Link to="/explore">
+                  <Button variant="primary" size="sm">
+                    Explore Gatherings
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "edit" && <EditProfileForm/>}
         
       </section>
     </div>

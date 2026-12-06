@@ -1,6 +1,68 @@
 import { Link } from 'react-router';
+import {
+  Plus,
+  Ticket,
+  CalendarDays,
+  Users,
+  ShieldCheck,
+  Link2,
+  Trash2,
+  MapPin,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { formatPrice } from '@/lib/utils';
+import api from '@/lib/axios';
 
 export default function DashboardPage() {
+
+  const [stats, setStats] = useState({
+    totalEvents: 0,
+    totalAttendees: 0,
+    estimatedRevenue: 0,
+    pendingSubmissions: 0,
+    hostRating: 0,
+  });
+  const [tab, setTab] = useState("analytics");
+
+  const role = "user"; // "user" | "admin"
+
+  const isAdmin = role === "admin";
+
+
+  async function getStats() {
+    try {
+      const { data } = await api.get("/api/dummy/events/my/stats");
+      setStats(data);
+    } catch (error) { }
+  }
+
+
+  useEffect(() => {
+    getStats();
+  }, []);
+
+  const tabButtons = [
+    {
+      id: "analytics",
+      title: "Analytics & Insights",
+      total: 0,
+      isVisible: true,
+    },
+    {
+      id: "events",
+      title: "My Created Events",
+      total: 23,
+      isVisible: true,
+    },
+    {
+      id: "admin",
+      title: "Admin Moderation Queue",
+      total: 0,
+      isVisible: isAdmin,
+    },
+  ];
+
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 pb-24">
       {/* Header */}
@@ -25,13 +87,13 @@ export default function DashboardPage() {
             to="/create-event"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium h-10 px-4 py-2 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
           >
-            <span>➕</span> Host New Event
+            <Plus className="w-4 h-4" /> Host New Event
           </Link>
           <Link
             to="/my-registrations"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium h-10 px-4 py-2 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
           >
-            <span>🎟️</span> My Passes
+            <Ticket className="w-4 h-4" /> My Passes
           </Link>
         </div>
       </div>
@@ -41,18 +103,18 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Events Organized</span>
-            <span className="text-stone-500">📅</span>
+            <CalendarDays className="w-4 h-4 text-stone-500" />
           </div>
-          <p className="text-2xl font-black text-stone-900">3</p>
+          <p className="text-2xl font-black text-stone-900">{stats.totalEvents}</p>
           <p className="text-[11px] text-stone-500">All summits, masterclasses & meets</p>
         </div>
 
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Total Attendees</span>
-            <span className="text-emerald-600">👥</span>
+            <Users className="w-4 h-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-black text-stone-900">267</p>
+          <p className="text-2xl font-black text-stone-900">{stats.totalAttendees}</p>
           <p className="text-[11px] text-emerald-600 font-semibold">Verified registrations</p>
         </div>
 
@@ -62,7 +124,7 @@ export default function DashboardPage() {
             <span className="text-[#E65100]">₹</span>
           </div>
           <p className="text-2xl font-black text-stone-900">
-            ₹3,78,000
+            {formatPrice(stats.estimatedRevenue)}
           </p>
           <p className="text-[11px] text-stone-500">Across ticketed passes</p>
         </div>
@@ -70,10 +132,10 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Host Rating</span>
-            <span className="text-emerald-600">🛡️</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
           </div>
           <p className="text-2xl font-black text-stone-900">
-            4.9 / 5.0
+            {stats.hostRating} / 5.0
           </p>
           <p className="text-[11px] text-stone-500">Verified attendee sentiment</p>
         </div>
@@ -81,31 +143,28 @@ export default function DashboardPage() {
 
       {/* Tabs Row */}
       <div className="flex items-center gap-2 border-b border-[#EBE8DF] pb-2">
-        <button
-          type="button"
-          className="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer bg-[#1a1a1a] text-white shadow-sm"
-        >
-          Analytics & Insights
-        </button>
+        {tabButtons.map(
+          ({ id, title, total, isVisible }) =>
+            isVisible && (
+              <button
+                type="button"
+                key={id}
+                onClick={() => setTab(id)}
+                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${tab === id
+                    ? "bg-[#1a1a1a] text-white shadow-sm"
+                    : "text-stone-600 hover:bg-stone-100"
+                  }`}
+              >
+                {title} {total > 0 && `(${total})`}
+              </button>
+            ),
+        )}
 
-        <button
-          type="button"
-          className="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-stone-600 hover:bg-stone-100"
-        >
-          My Created Events (3)
-        </button>
-
-        <button
-          type="button"
-          className="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-amber-800 bg-amber-50 hover:bg-amber-100"
-        >
-          <span>🛡️</span>
-          <span>Admin Moderation Queue (3)</span>
-        </button>
       </div>
 
       {/* Overview Analytics & Created Events Content */}
-      <div className="space-y-8">
+      {
+        tab === "analytics" && <div className="space-y-8">
         {/* Analytics Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 bg-white rounded-3xl border border-[#EBE8DF] p-6 shadow-subtle space-y-4">
@@ -232,7 +291,7 @@ export default function DashboardPage() {
               to="/create-event"
               className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
             >
-              <span>➕</span> Host New Event
+              <Plus className="w-3.5 h-3.5" /> Host New Event
             </Link>
           </div>
 
@@ -258,10 +317,10 @@ export default function DashboardPage() {
 
                   <div className="flex items-center gap-4 text-xs text-stone-500">
                     <span className="flex items-center gap-1">
-                      <span>📅</span> Sat, Nov 15, 2026
+                      <CalendarDays className="w-3.5 h-3.5 shrink-0" /> Sat, Nov 15, 2026
                     </span>
                     <span className="flex items-center gap-1">
-                      <span>📍</span> Bengaluru (In-Person)
+                      <MapPin className="w-3.5 h-3.5 shrink-0" /> Bengaluru (In-Person)
                     </span>
                     <span className="font-semibold text-stone-800">
                       ₹1,499
@@ -288,13 +347,13 @@ export default function DashboardPage() {
                   to="/events/next-gen-react-summit"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
                 >
-                  <span>🔗</span> View
+                  <Link2 className="w-3.5 h-3.5" /> View
                 </Link>
                 <button
                   type="button"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
                 >
-                  <span>🗑️</span> Delete
+                  <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
               </div>
             </div>
@@ -320,10 +379,10 @@ export default function DashboardPage() {
 
                   <div className="flex items-center gap-4 text-xs text-stone-500">
                     <span className="flex items-center gap-1">
-                      <span>📅</span> Fri, Nov 22, 2026
+                      <CalendarDays className="w-3.5 h-3.5 shrink-0" /> Fri, Nov 22, 2026
                     </span>
                     <span className="flex items-center gap-1">
-                      <span>📍</span> Mumbai (In-Person)
+                      <MapPin className="w-3.5 h-3.5 shrink-0" /> Mumbai (In-Person)
                     </span>
                     <span className="font-semibold text-stone-800">
                       ₹799
@@ -350,13 +409,13 @@ export default function DashboardPage() {
                   to="/events/acoustic-sunset-indie-showcase"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
                 >
-                  <span>🔗</span> View
+                  <Link2 className="w-3.5 h-3.5" /> View
                 </Link>
                 <button
                   type="button"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
                 >
-                  <span>🗑️</span> Delete
+                  <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
               </div>
             </div>
@@ -382,10 +441,10 @@ export default function DashboardPage() {
 
                   <div className="flex items-center gap-4 text-xs text-stone-500">
                     <span className="flex items-center gap-1">
-                      <span>📅</span> Sat, Dec 05, 2026
+                      <CalendarDays className="w-3.5 h-3.5 shrink-0" /> Sat, Dec 05, 2026
                     </span>
                     <span className="flex items-center gap-1">
-                      <span>📍</span> Delhi NCR (Hybrid)
+                      <MapPin className="w-3.5 h-3.5 shrink-0" /> Delhi NCR (Hybrid)
                     </span>
                     <span className="font-semibold text-stone-800">
                       Free
@@ -412,19 +471,223 @@ export default function DashboardPage() {
                   to="/events/founders-angel-pitch-conclave"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
                 >
-                  <span>🔗</span> View
+                  <Link2 className="w-3.5 h-3.5" /> View
                 </Link>
                 <button
                   type="button"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
                 >
-                  <span>🗑️</span> Delete
+                  <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
               </div>
             </div>
           </div>
         </div>
       </div>
+      }
+
+      {tab === "events" && (
+  <div className="bg-white rounded-3xl border border-[#EBE8DF] shadow-subtle overflow-hidden space-y-4">
+    <div className="p-6 border-b border-[#F2EFE8] flex items-center justify-between">
+      <div>
+        <h3 className="font-bold text-base text-stone-900">
+          Events You're Organizing
+        </h3>
+        <p className="text-xs text-stone-500">
+          Manage submissions, capacity, and attendee check-ins
+        </p>
+      </div>
+      <Link
+        to="/create-event"
+        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
+      >
+        <Plus className="w-3.5 h-3.5" /> Host New Event
+      </Link>
+    </div>
+
+    <div className="divide-y divide-[#F2EFE8]">
+      {/* Event 1 */}
+      <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-stone-50/50 transition-colors">
+        <div className="flex items-start gap-4">
+          <img
+            src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80"
+            alt="Next-Gen React & Server Components Summit"
+            className="w-20 h-20 rounded-2xl object-cover shrink-0 border border-stone-200"
+          />
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="font-bold text-stone-900 text-sm">
+                Next-Gen React & Server Components Summit
+              </h4>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-[#EBF3ED] text-[#245436] border border-[#CFE2D4] text-[11px] px-2 py-0.5 rounded-full font-medium tracking-tight">
+                <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-500" />
+                Live & Approved
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-stone-500">
+              <span className="flex items-center gap-1">
+                <CalendarDays className="w-3.5 h-3.5 shrink-0" /> Sat, Nov 15, 2026
+              </span>
+              <span className="flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 shrink-0" /> Bengaluru (In-Person)
+              </span>
+              <span className="font-semibold text-stone-800">₹1,499</span>
+            </div>
+
+            <div className="w-full max-w-xs pt-1">
+              <div className="flex justify-between text-[11px] text-stone-500 mb-1">
+                <span>85 / 100 registered</span>
+                <span className="font-semibold">85%</span>
+              </div>
+              <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#E65100] rounded-full transition-all"
+                  style={{ width: "85%" }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 self-end md:self-center">
+          <Link
+            to="/events/next-gen-react-summit"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
+          >
+            <Link2 className="w-3.5 h-3.5" /> View
+          </Link>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
+          >
+            <Trash2 className="w-3.5 h-3.5" /> Delete
+          </button>
+        </div>
+      </div>
+
+      {/* Event 2 */}
+      <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-stone-50/50 transition-colors">
+        <div className="flex items-start gap-4">
+          <img
+            src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80"
+            alt="Acoustic Sunset Indie Showcase"
+            className="w-20 h-20 rounded-2xl object-cover shrink-0 border border-stone-200"
+          />
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="font-bold text-stone-900 text-sm">
+                Acoustic Sunset Indie Showcase
+              </h4>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-[#FEF7EC] text-[#9A5B00] border border-[#F9E2BA] text-[11px] px-2 py-0.5 rounded-full font-medium tracking-tight">
+                <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-amber-500" />
+                Under Admin Review
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-stone-500">
+              <span className="flex items-center gap-1">
+                <CalendarDays className="w-3.5 h-3.5 shrink-0" /> Fri, Nov 22, 2026
+              </span>
+              <span className="flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 shrink-0" /> Mumbai (In-Person)
+              </span>
+              <span className="font-semibold text-stone-800">₹799</span>
+            </div>
+
+            <div className="w-full max-w-xs pt-1">
+              <div className="flex justify-between text-[11px] text-stone-500 mb-1">
+                <span>42 / 60 registered</span>
+                <span className="font-semibold">70%</span>
+              </div>
+              <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#E65100] rounded-full transition-all"
+                  style={{ width: "70%" }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 self-end md:self-center">
+          <Link
+            to="/events/acoustic-sunset-indie-showcase"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
+          >
+            <Link2 className="w-3.5 h-3.5" /> View
+          </Link>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
+          >
+            <Trash2 className="w-3.5 h-3.5" /> Delete
+          </button>
+        </div>
+      </div>
+
+      {/* Event 3 */}
+      <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-stone-50/50 transition-colors">
+        <div className="flex items-start gap-4">
+          <img
+            src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=400&q=80"
+            alt="Founders & Angel Pitch Conclave"
+            className="w-20 h-20 rounded-2xl object-cover shrink-0 border border-stone-200"
+          />
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="font-bold text-stone-900 text-sm">
+                Founders & Angel Pitch Conclave
+              </h4>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-[#EBF3ED] text-[#245436] border border-[#CFE2D4] text-[11px] px-2 py-0.5 rounded-full font-medium tracking-tight">
+                <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-500" />
+                Live & Approved
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-stone-500">
+              <span className="flex items-center gap-1">
+                <CalendarDays className="w-3.5 h-3.5 shrink-0" /> Sat, Dec 05, 2026
+              </span>
+              <span className="flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 shrink-0" /> Delhi NCR (Hybrid)
+              </span>
+              <span className="font-semibold text-stone-800">Free</span>
+            </div>
+
+            <div className="w-full max-w-xs pt-1">
+              <div className="flex justify-between text-[11px] text-stone-500 mb-1">
+                <span>140 / 150 registered</span>
+                <span className="font-semibold">93%</span>
+              </div>
+              <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#E65100] rounded-full transition-all"
+                  style={{ width: "93%" }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 self-end md:self-center">
+          <Link
+            to="/events/founders-angel-pitch-conclave"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
+          >
+            <Link2 className="w-3.5 h-3.5" /> View
+          </Link>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
+          >
+            <Trash2 className="w-3.5 h-3.5" /> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
