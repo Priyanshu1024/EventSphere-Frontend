@@ -1,4 +1,4 @@
-import TicketPassCard from "@/components/Events/TicketPassCard";
+import TicketPassCard from "@/components/events/TicketPassCard";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/axios";
 import { Ticket } from "lucide-react";

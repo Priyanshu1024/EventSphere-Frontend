@@ -4,7 +4,7 @@ import axios from 'axios'
 import { ArrowRight, ArrowRightCircle, BriefcaseBusiness, ChevronRight, Compass, Cpu, Flame, GraduationCap, Laptop, MapPin, Music, Palette, Pin, Sparkles, Tag, Trophy } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import EventCard from '@/components/Events/EventCard'
+import EventCard from '@/components/events/EventCard'
 import Skeleton from '@/components/common/Skeleton'
 
 function getCategoryIconComponent(category) {

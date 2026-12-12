@@ -24,8 +24,8 @@ import { format } from "date-fns";
 import { useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
 import QRCode from "react-qr-code";
-import EventCard from "@/components/Events/EventCard";
-import TicketPassCard from "@/components/Events/TicketPassCard";
+import EventCard from "@/components/events/EventCard";
+import TicketPassCard from "@/components/events/TicketPassCard";
 import EditProfileForm from "@/components/profile/EditProfileForm";
 
 export default function ProfilePage() {
