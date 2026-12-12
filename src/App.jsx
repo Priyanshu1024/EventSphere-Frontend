@@ -1,19 +1,19 @@
 import { Route, Routes, useLocation } from "react-router"
-import Footer from "./Components/common/Footer"
-import NotFound from "./Pages/NotFound"
+import Footer from "./components/common/Footer"
+import NotFound from "./pages/NotFound"
 import { House } from "lucide-react"
-import { Button } from './Components/ui/button'
-import HomePage from "./Pages/HomePage"
+import { Button } from './components/ui/button'
+import HomePage from "./pages/HomePage"
 import { useEffect } from "react"
-import Navbar from "./Components/common/Navbar"
-import EventDetailsPage from "./Pages/EventDetailsPage"
+import Navbar from "./components/common/Navbar"
+import EventDetailsPage from "./pages/EventDetailsPage"
 import { Toaster } from "sonner";
-import FavoritesPage from "./Pages/FavoritesPage"
-import ExplorePage from "./Pages/ExplorePage"
-import ProfilePage from "./Pages/ProfilePage"
-import DashboardPage from "./Pages/DashboardPage"
-import MyRegistrationsPage from "./Pages/MyRegistrationsPage"
-import CreateEventPage from "./Pages/CreateEventPage"
+import FavoritesPage from "./pages/FavoritesPage"
+import ExplorePage from "./pages/ExplorePage"
+import ProfilePage from "./pages/ProfilePage"
+import DashboardPage from "./pages/DashboardPage"
+import MyRegistrationsPage from "./pages/MyRegistrationsPage"
+import CreateEventPage from "./pages/CreateEventPage"
 
 function ScrollToTop(){
   const {pathname} = useLocation()

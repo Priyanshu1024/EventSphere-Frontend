@@ -1,4 +1,4 @@
-import EventReviewSection from "@/Components/Events/EventReviewSection";
+import EventReviewSection from "@/components/Events/EventReviewSection";
 import api from "@/lib/axios";
 import { formatEventDate, formatEventTimeRange, formatPrice, getDaysRemaining } from "@/lib/utils";
 import { toggleFavorites } from "@/store/slice/favouriteSlice";

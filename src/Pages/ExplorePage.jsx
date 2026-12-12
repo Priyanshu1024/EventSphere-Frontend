@@ -1,12 +1,12 @@
-import Skeleton from '@/Components/common/Skeleton';
-import EventCard from '@/Components/Events/EventCard';
+import Skeleton from '@/components/common/Skeleton';
+import EventCard from '@/components/Events/EventCard';
 import api from '@/lib/axios';
 import { formatPrice } from '@/lib/utils';
 import { Calendar, Cross, MapPin, ParasolIcon, RotateCcw, Search, Tag, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useInView } from 'react-intersection-observer'
-import EventFilterBar from '@/Components/Events/EventFilterBar';
+import EventFilterBar from '@/components/Events/EventFilterBar';
 import { useSelector } from 'react-redux';
 import { useEventFilters } from '@/hooks/useEventFIlters';
 

@@ -19,14 +19,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Badge } from "../Components/ui/badge"
+import { Badge } from "../components/ui/badge"
 import { format } from "date-fns";
 import { useSelector } from "react-redux";
-import { Button } from "@/Components/ui/button";
+import { Button } from "@/components/ui/button";
 import QRCode from "react-qr-code";
-import EventCard from "@/Components/Events/EventCard";
-import TicketPassCard from "@/Components/Events/TicketPassCard";
-import EditProfileForm from "@/Components/profile/EditProfileForm";
+import EventCard from "@/components/Events/EventCard";
+import TicketPassCard from "@/components/Events/TicketPassCard";
+import EditProfileForm from "@/components/profile/EditProfileForm";
 
 export default function ProfilePage() {
 

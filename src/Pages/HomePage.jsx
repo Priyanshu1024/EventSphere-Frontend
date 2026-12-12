@@ -1,11 +1,11 @@
-import { Button } from '@/Components/ui/button'
-import FeaturedCarousel from '@/Components/FeaturedCarousel'
+import { Button } from '@/components/ui/button'
+import FeaturedCarousel from '@/components/FeaturedCarousel'
 import axios from 'axios'
 import { ArrowRight, ArrowRightCircle, BriefcaseBusiness, ChevronRight, Compass, Cpu, Flame, GraduationCap, Laptop, MapPin, Music, Palette, Pin, Sparkles, Tag, Trophy } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import EventCard from '@/Components/Events/EventCard'
-import Skeleton from '@/Components/common/Skeleton'
+import EventCard from '@/components/Events/EventCard'
+import Skeleton from '@/components/common/Skeleton'
 
 function getCategoryIconComponent(category) {
   const icon = category?.icon || "";

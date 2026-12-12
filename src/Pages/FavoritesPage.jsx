@@ -1,4 +1,4 @@
-import EventCard from "@/components/events/EventCard";
+import EventCard from "@/components/Events/EventCard";
 import { Button } from "@/components/ui/button";
 import { clearFavorties } from "@/store/slice/favouriteSlice";
 import { Bookmark } from "lucide-react";

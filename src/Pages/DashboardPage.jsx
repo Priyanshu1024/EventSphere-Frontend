@@ -12,8 +12,8 @@ import {
 import { useEffect, useState } from 'react';
 import { formatPrice } from '@/lib/utils';
 import api from '@/lib/axios';
-import EventAnalyticsChart from '@/Components/dashboard/EventAnalyticsChart';
-import MyCreatedEventsList from '@/Components/dashboard/MyCreatedEventsList';
+import EventAnalyticsChart from '@/components/dashboard/EventAnalyticsChart';
+import MyCreatedEventsList from '@/components/dashboard/MyCreatedEventsList';
 
 export default function DashboardPage() {
 
